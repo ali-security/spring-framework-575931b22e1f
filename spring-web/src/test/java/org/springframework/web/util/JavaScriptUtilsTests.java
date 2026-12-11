@@ -62,4 +62,23 @@ class JavaScriptUtilsTests {
 		assertThat(JavaScriptUtils.javaScriptEscape("<>")).isEqualTo("\\u003C\\u003E");
 	}
 
+	@Test
+	void escapeBacktick() {
+		assertThat(JavaScriptUtils.javaScriptEscape("`")).isEqualTo("\\u0060");
+	}
+
+	@Test
+	void escapeDollar() {
+		assertThat(JavaScriptUtils.javaScriptEscape("$")).isEqualTo("\\u0024");
+	}
+
+	@Test
+	void escapeTemplateLiteralInjection() {
+		String breakOut = JavaScriptUtils.javaScriptEscape("`;alert(document.cookie);`");
+		assertThat(breakOut).doesNotContain("`").isEqualTo("\\u0060;alert(document.cookie);\\u0060");
+
+		String interpolation = JavaScriptUtils.javaScriptEscape("${alert(document.cookie)}");
+		assertThat(interpolation).doesNotContain("${").isEqualTo("\\u0024{alert(document.cookie)}");
+	}
+
 }
